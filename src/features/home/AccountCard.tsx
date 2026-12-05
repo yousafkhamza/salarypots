@@ -7,7 +7,7 @@ import { ProgressBar } from '../../components/ui/Progress';
 import type { Ledger } from '../../db/hooks';
 import type { Account } from '../../db/types';
 import { formatDate } from '../../lib/dates';
-import { formatMoney } from '../../lib/money';
+import { currencyGroupLabel, formatMoney } from '../../lib/money';
 import type { OutlookItem } from '../recurring/outlook';
 
 export function AccountCard({ account, ledger, outlook, until }: { account: Account; ledger: Ledger; outlook?: OutlookItem[]; until?: string }) {
@@ -19,7 +19,7 @@ export function AccountCard({ account, ledger, outlook, until }: { account: Acco
       <div className="flex items-start justify-between p-4 pb-3">
         <div className="min-w-0">
           <p className="truncate text-[15px] font-semibold text-ink">{account.name}</p>
-          <p className="text-[13px] text-ink-muted">{account.currency} account</p>
+          <p className="text-[13px] text-ink-muted">{currencyGroupLabel(account.currency)}</p>
         </div>
         <p className="text-right text-[20px] font-bold tabular tracking-tight text-ink">{formatMoney(total, account.currency)}</p>
       </div>

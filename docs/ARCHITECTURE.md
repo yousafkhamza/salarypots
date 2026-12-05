@@ -18,9 +18,9 @@
 All money is stored as integer minor units (fils / paise). Pot balance = income + adjustments + transfers in − expenses − transfers out. Account balance = sum of its pots. Rate history is derived from cross-currency transfers.
 
 ## Screens
-- **Onboarding** — welcome (restore from Drive / backup file) → home currency → accounts → pots → salary, payday & split → install → backup → done
+- **Onboarding** — welcome (restore from Drive / backup file) → home currency → accounts (any number, optional opening balance) → pots (one default set per currency, each tied to a bank) → salary, payday & split (skippable) → install → backup → done
 - **Home** — safe to spend today, pending recurring cards, account cards with pots, backup chip/banner, salary button
-- **Pots** — list grouped by account; **Pot detail** — balance, goal ring, rollover, history
+- **Pots** — grouped by currency (e.g. UAE · AED, India · INR) with the bank on each pot, plus bank balances with balance check; **Pot detail** — balance, goal ring, rollover, Spend / Add money / Move, history
 - **Activity** — filter (account, pot, type, month) + search, edit/delete
 - **Settings** — storage status, accounts & pots, salary & split, recurring, rates, backup & restore, snapshots, device transfer
 - Sheets (routes): **Quick add**, **Salary received**, **Transfer**, **Balance check**, **Recurring edit**

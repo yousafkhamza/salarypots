@@ -45,7 +45,7 @@ export function TxRow({ tx, ledger, potId }: { tx: Transaction; ledger: Ledger; 
     const a = bank(tx.fromPotId);
     const b = bank(tx.toPotId);
     if (multi && a && b && a !== b) where = `${a} → ${b}`;
-  } else if (tx.potId) {
+  } else if (tx.potId && tx.potId !== potId) {
     where = tx.note ? ledger.potLabel(tx.potId) : multi ? (bank(tx.potId) ?? null) : null;
   }
   return (

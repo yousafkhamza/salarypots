@@ -12,7 +12,7 @@ import { newId } from '../../db/db';
 import { setMeta } from '../../db/meta';
 import type { PotColor, PotKind } from '../../db/types';
 import { ordinal } from '../../lib/dates';
-import { CURRENCIES, parseMoney } from '../../lib/money';
+import { CURRENCIES, currencyGroupLabel, currencyRegion, parseMoney } from '../../lib/money';
 import { requestPersistentStorage } from '../../lib/platform';
 import { activeRules, validateSplit, type SplitRule } from '../../lib/split';
 import { runDriveBackup } from '../backup/autoBackup';
@@ -21,7 +21,7 @@ import { PassphraseForm } from '../backup/PassphraseForm';
 import { RestorePanel } from '../backup/RestorePanel';
 import { InstallGuide } from '../install/InstallGuide';
 import { SplitEditor } from '../salary/SplitEditor';
-import { defaultRules, EXTRA_ACCOUNT_PRESETS, SALARY_ACCOUNT_PRESETS, SECOND_ACCOUNT_PRESETS } from './presets';
+import { defaultRules, SALARY_ACCOUNT_PRESETS, SECOND_ACCOUNT_PRESETS } from './presets';
 
 const STEPS = ['welcome', 'currency', 'accounts', 'pots', 'salary', 'install', 'backup'] as const;
 type Step = (typeof STEPS)[number];
@@ -117,15 +117,25 @@ export default function Onboarding() {
     go('accounts');
   };
 
+  /** Currencies in account order; the salary account's currency comes first. */
+  const sides = [...new Set(accounts.map((a) => a.currency))];
+  const currencyOfAccount = (id: string) => accounts.find((a) => a.id === id)?.currency;
+
+  /**
+   * Default pots come once per currency (the salary's currency, then each other one), not per bank.
+   * Extra banks get no pots of their own; the user ties pots to them with "Kept in", and any
+   * bank left without a pot gets a plain "Main" pot when setup finishes.
+   */
   const startPots = () => {
     setPots((current) => {
       const kept = current.filter((p) => accounts.some((a) => a.id === p.accountId));
       const additions: DraftPot[] = [];
-      const firstAbroad = accounts.find((a) => a.currency !== accounts[0]?.currency);
-      accounts.forEach((acc, i) => {
-        if (kept.some((p) => p.accountId === acc.id)) return;
-        const presets = i === 0 ? SALARY_ACCOUNT_PRESETS : acc.id === firstAbroad?.id ? SECOND_ACCOUNT_PRESETS : EXTRA_ACCOUNT_PRESETS;
-        presets.forEach((p) => additions.push({ id: newId(), accountId: acc.id, name: p.name, kind: p.kind, color: p.color, share: p.share, enabled: p.enabled }));
+      sides.forEach((cur, i) => {
+        if (kept.some((p) => currencyOfAccount(p.accountId) === cur)) return;
+        const anchor = accounts.find((a) => a.currency === cur);
+        if (!anchor) return;
+        const presets = i === 0 ? SALARY_ACCOUNT_PRESETS : SECOND_ACCOUNT_PRESETS;
+        presets.forEach((p) => additions.push({ id: newId(), accountId: anchor.id, name: p.name, kind: p.kind, color: p.color, share: p.share, enabled: p.enabled }));
       });
       return [...kept, ...additions];
     });
@@ -143,7 +153,12 @@ export default function Onboarding() {
     if (!salaryAccount) return;
     setBusy(true);
     try {
-      const enabled = pots.filter((p) => p.enabled && p.name.trim());
+      const chosen = pots.filter((p) => p.enabled && p.name.trim());
+      // Banks with no pot tied to them get one plain "Main" pot so their money has a home.
+      const mains: DraftPot[] = accounts
+        .filter((a) => !chosen.some((p) => p.accountId === a.id))
+        .map((a) => ({ id: newId(), accountId: a.id, name: 'Main', kind: 'other', color: 'slate', share: 0, enabled: true }));
+      const enabled = [...chosen, ...mains];
       const openingBalances = accounts.flatMap((a) => {
         const amount = parseMoney(a.openingText, a.currency) ?? 0;
         const mine = enabled.filter((p) => p.accountId === a.id);
@@ -181,7 +196,7 @@ export default function Onboarding() {
             into pots.
           </h1>
           <p className="mt-3 text-[17px] text-ink-soft">
-            One salary, all your bank accounts — here and back home — and a pot for everything: daily spend, rent, family, your next trip.
+            One salary, all your bank accounts in any currency, and a pot for everything: daily spend, rent, family, your next trip.
           </p>
           <ul className="mt-8 space-y-3 text-[15px] text-ink">
             {[
@@ -296,58 +311,56 @@ export default function Onboarding() {
               />
             </Card>
           ))}
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="soft" icon="plus" onClick={() => setAccounts((l) => [...l, { id: newId(), name: '', currency: homeCurrency, openingText: '' }])}>
-              {homeCurrency} account
-            </Button>
-            {SECOND_CURRENCY[homeCurrency] ? (
-              <Button
-                variant="soft"
-                icon="plus"
-                onClick={() => setAccounts((l) => [...l, { id: newId(), name: '', currency: SECOND_CURRENCY[homeCurrency] ?? homeCurrency, openingText: '' }])}
-              >
-                {SECOND_CURRENCY[homeCurrency]} account
+          <div className="grid gap-2">
+            {[...new Set([homeCurrency, SECOND_CURRENCY[homeCurrency]].filter(Boolean) as string[])].map((cur) => (
+              <Button key={cur} variant="soft" icon="plus" full onClick={() => setAccounts((l) => [...l, { id: newId(), name: '', currency: cur, openingText: '' }])}>
+                Add {currencyRegion(cur)} account ({cur})
               </Button>
-            ) : (
-              <Button variant="soft" icon="plus" onClick={() => setAccounts((l) => [...l, { id: newId(), name: '', currency: homeCurrency, openingText: '' }])}>
-                Another account
-              </Button>
-            )}
+            ))}
           </div>
-          <p className="text-center text-[13px] text-ink-muted">Add as many as you have — you can change the currency on each one.</p>
+          <p className="text-center text-[13px] text-ink-muted">Add as many as you have. Pots are set up once per currency, not per bank, so extra banks don’t add extra pots.</p>
         </div>
       </StepFrame>
     );
   }
 
   if (step === 'pots') {
-    const salaryHasDaily = pots.some((p) => p.enabled && p.kind === 'daily' && p.accountId === salaryAccount?.id);
-    const everyAccountHasPot = accounts.every((a) => pots.some((p) => p.enabled && p.accountId === a.id && p.name.trim()));
+    const salaryHasDaily = pots.some((p) => p.enabled && p.kind === 'daily' && currencyOfAccount(p.accountId) === salaryAccount?.currency);
+    const anyPot = pots.some((p) => p.enabled && p.name.trim());
     return (
       <StepFrame
         step={step}
         onBack={back}
         title="Create your pots"
-        lead={accounts.length > 1 ? 'Pots are buckets inside an account. Rename, switch off, add your own — or use the menu to move a pot to the bank it’s really kept in.' : 'Pots are buckets inside an account. Rename, switch off, or add your own.'}
+        lead={
+          sides.length > 1
+            ? 'Pots are grouped by currency, not by bank. Rename, switch off or add your own, and choose which bank each pot is kept in.'
+            : 'Pots are buckets for your money. Rename, switch off, or add your own.'
+        }
         footer={
           <>
             {!salaryHasDaily && <p className="text-center text-[13px] text-amber-800">Keep a daily-spend pot — it powers “Safe to spend today”.</p>}
-            <Button size="lg" full disabled={!everyAccountHasPot} onClick={startSalary}>
+            <Button size="lg" full disabled={!anyPot} onClick={startSalary}>
               Continue
             </Button>
           </>
         }
       >
-        <div className="space-y-5">
-          {accounts.map((acc) => (
-            <section key={acc.id}>
-              <h2 className="mb-2 text-sm font-semibold text-ink-soft">
-                {acc.name} · {acc.currency}
-              </h2>
-              <ul className="space-y-2">
-                {pots
-                  .filter((p) => p.accountId === acc.id)
-                  .map((p) => (
+        <div className="space-y-6">
+          {sides.map((cur) => {
+            const banks = accounts.filter((a) => a.currency === cur);
+            const sidePots = pots.filter((p) => currencyOfAccount(p.accountId) === cur);
+            const bare = banks.filter((b) => !sidePots.some((p) => p.enabled && p.name.trim() && p.accountId === b.id));
+            return (
+              <section key={cur}>
+                <h2 className="mb-2 flex items-baseline justify-between text-sm font-semibold text-ink-soft">
+                  <span>{currencyGroupLabel(cur)}</span>
+                  <span className="text-[12px] font-normal text-ink-muted">
+                    {banks.length} {banks.length === 1 ? 'bank' : 'banks'}
+                  </span>
+                </h2>
+                <ul className="space-y-2">
+                  {sidePots.map((p) => (
                     <li key={p.id} className={cx('rounded-2xl border bg-white p-2 pl-3', p.enabled ? 'border-line' : 'border-dashed border-line opacity-60')}>
                       <div className="flex min-w-0 items-center gap-3">
                         <input
@@ -368,18 +381,18 @@ export default function Onboarding() {
                         />
                         {p.kind === 'daily' && <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-800">Daily</span>}
                       </div>
-                      {accounts.length > 1 && (
+                      {banks.length > 1 && (
                         <label className="mb-1 ml-[52px] mr-1 flex min-w-0 items-center gap-2 text-[13px] text-ink-muted">
                           <span className="shrink-0">Kept in</span>
                           <select
                             value={p.accountId}
-                            aria-label={`Account for ${p.name || 'pot'}`}
+                            aria-label={`Bank for ${p.name || 'pot'}`}
                             onChange={(e) => setPots((l) => l.map((x) => (x.id === p.id ? { ...x, accountId: e.target.value } : x)))}
                             className="min-h-9 w-0 min-w-0 flex-1 rounded-lg border border-line bg-surface px-2 text-[13px] text-ink-soft focus:border-brand-500 focus:outline-none"
                           >
-                            {accounts.map((a) => (
-                              <option key={a.id} value={a.id}>
-                                {a.name || 'Account'} · {a.currency}
+                            {banks.map((b) => (
+                              <option key={b.id} value={b.id}>
+                                {b.name || 'Account'}
                               </option>
                             ))}
                           </select>
@@ -387,18 +400,24 @@ export default function Onboarding() {
                       )}
                     </li>
                   ))}
-              </ul>
-              <Button
-                variant="ghost"
-                size="sm"
-                icon="plus"
-                className="mt-1"
-                onClick={() => setPots((l) => [...l, { id: newId(), accountId: acc.id, name: '', kind: 'other', color: 'slate', share: 0, enabled: true }])}
-              >
-                Add pot
-              </Button>
-            </section>
-          ))}
+                </ul>
+                {bare.length > 0 && sidePots.some((p) => p.enabled) && (
+                  <p className="mt-2 text-[13px] text-ink-muted">
+                    {bare.map((b) => b.name || 'Account').join(', ')} {bare.length === 1 ? 'gets' : 'each get'} a plain “Main” pot.
+                  </p>
+                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon="plus"
+                  className="mt-1"
+                  onClick={() => setPots((l) => [...l, { id: newId(), accountId: banks[0]?.id ?? '', name: '', kind: 'other', color: 'slate', share: 0, enabled: true }])}
+                >
+                  {sides.length > 1 ? `Add ${currencyRegion(cur)} pot` : 'Add pot'}
+                </Button>
+              </section>
+            );
+          })}
         </div>
       </StepFrame>
     );

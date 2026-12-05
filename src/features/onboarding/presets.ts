@@ -21,19 +21,12 @@ export const SALARY_ACCOUNT_PRESETS: PotPreset[] = [
   { key: 'vacation', name: 'Vacation', kind: 'savings', color: 'violet', share: 500, enabled: true },
 ];
 
-/** The first account in another currency (e.g. India): savings and emergency fund on that side too. */
+/** Default pots for each other currency (e.g. INR): its own savings and emergency fund too. */
 export const SECOND_ACCOUNT_PRESETS: PotPreset[] = [
   { key: 'family', name: 'Family support', kind: 'other', color: 'amber', share: 0, enabled: true },
   { key: 'savings', name: 'Savings', kind: 'savings', color: 'lime', share: 0, enabled: true },
   { key: 'emergency', name: 'Emergency fund', kind: 'savings', color: 'rose', share: 0, enabled: true },
   { key: 'emi', name: 'Loan / EMI', kind: 'bills', color: 'slate', share: 0, enabled: false },
-];
-
-/** Further accounts start with one pot; savings pots are offered but off, to keep things short. */
-export const EXTRA_ACCOUNT_PRESETS: PotPreset[] = [
-  { key: 'main', name: 'Main', kind: 'other', color: 'slate', share: 0, enabled: true },
-  { key: 'savings', name: 'Savings', kind: 'savings', color: 'lime', share: 0, enabled: false },
-  { key: 'emergency', name: 'Emergency fund', kind: 'savings', color: 'rose', share: 0, enabled: false },
 ];
 
 /** Builds default percentage rules from preset shares, scaled to exactly 100%. */

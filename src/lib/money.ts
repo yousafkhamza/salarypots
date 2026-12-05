@@ -6,26 +6,39 @@
 export interface CurrencyInfo {
   code: string;
   name: string;
+  /** Short country/region name used to label groups of accounts and pots, e.g. "UAE". */
+  region: string;
 }
 
 export const CURRENCIES: CurrencyInfo[] = [
-  { code: 'AED', name: 'UAE dirham' },
-  { code: 'INR', name: 'Indian rupee' },
-  { code: 'SAR', name: 'Saudi riyal' },
-  { code: 'QAR', name: 'Qatari riyal' },
-  { code: 'KWD', name: 'Kuwaiti dinar' },
-  { code: 'OMR', name: 'Omani rial' },
-  { code: 'BHD', name: 'Bahraini dinar' },
-  { code: 'PKR', name: 'Pakistani rupee' },
-  { code: 'BDT', name: 'Bangladeshi taka' },
-  { code: 'LKR', name: 'Sri Lankan rupee' },
-  { code: 'NPR', name: 'Nepalese rupee' },
-  { code: 'PHP', name: 'Philippine peso' },
-  { code: 'EGP', name: 'Egyptian pound' },
-  { code: 'USD', name: 'US dollar' },
-  { code: 'EUR', name: 'Euro' },
-  { code: 'GBP', name: 'British pound' },
+  { code: 'AED', name: 'UAE dirham', region: 'UAE' },
+  { code: 'INR', name: 'Indian rupee', region: 'India' },
+  { code: 'SAR', name: 'Saudi riyal', region: 'Saudi Arabia' },
+  { code: 'QAR', name: 'Qatari riyal', region: 'Qatar' },
+  { code: 'KWD', name: 'Kuwaiti dinar', region: 'Kuwait' },
+  { code: 'OMR', name: 'Omani rial', region: 'Oman' },
+  { code: 'BHD', name: 'Bahraini dinar', region: 'Bahrain' },
+  { code: 'PKR', name: 'Pakistani rupee', region: 'Pakistan' },
+  { code: 'BDT', name: 'Bangladeshi taka', region: 'Bangladesh' },
+  { code: 'LKR', name: 'Sri Lankan rupee', region: 'Sri Lanka' },
+  { code: 'NPR', name: 'Nepalese rupee', region: 'Nepal' },
+  { code: 'PHP', name: 'Philippine peso', region: 'Philippines' },
+  { code: 'EGP', name: 'Egyptian pound', region: 'Egypt' },
+  { code: 'USD', name: 'US dollar', region: 'USA' },
+  { code: 'EUR', name: 'Euro', region: 'Euro area' },
+  { code: 'GBP', name: 'British pound', region: 'UK' },
 ];
+
+/** "UAE", "India"… or the code itself for an unknown currency. */
+export function currencyRegion(code: string): string {
+  return CURRENCIES.find((c) => c.code === code)?.region ?? code;
+}
+
+/** Label for a group of accounts/pots in one currency: "UAE · AED". */
+export function currencyGroupLabel(code: string): string {
+  const region = currencyRegion(code);
+  return region === code ? code : `${region} · ${code}`;
+}
 
 const digitsCache = new Map<string, number>();
 const formatCache = new Map<string, Intl.NumberFormat>();

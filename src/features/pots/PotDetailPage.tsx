@@ -85,11 +85,14 @@ export default function PotDetailPage() {
         )}
       </Card>
 
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <Link to={`/add?pot=${pot.id}`} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white text-sm font-semibold text-brand-800 ring-1 ring-line hover:bg-brand-50">
-          <Icon name="plus" size={18} /> Spend
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        <Link to={`/add?pot=${pot.id}`} className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-white text-sm font-semibold text-brand-800 ring-1 ring-line hover:bg-brand-50">
+          <Icon name="wallet" size={18} /> Spend
         </Link>
-        <Link to={`/transfer?fromPot=${pot.id}`} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white text-sm font-semibold text-brand-800 ring-1 ring-line hover:bg-brand-50">
+        <Link to={`/add?pot=${pot.id}&type=income`} className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-white text-sm font-semibold text-brand-800 ring-1 ring-line hover:bg-brand-50">
+          <Icon name="plus" size={18} /> Add money
+        </Link>
+        <Link to={`/transfer?fromPot=${pot.id}`} className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-white text-sm font-semibold text-brand-800 ring-1 ring-line hover:bg-brand-50">
           <Icon name="transfer" size={18} /> Move
         </Link>
       </div>
@@ -97,7 +100,7 @@ export default function PotDetailPage() {
       <SectionTitle>History</SectionTitle>
       {history.length === 0 ? (
         <Card>
-          <EmptyState icon="activity" title="Nothing here yet" body="Spending and transfers for this pot will show up here." />
+          <EmptyState icon="activity" title="Nothing here yet" body="Spending, money in and transfers for this pot will show up here." />
         </Card>
       ) : (
         <Card className="divide-y divide-line/70 overflow-hidden">

@@ -16,20 +16,21 @@ By **Yousaf Hamza** ([@yousafkhamza](https://github.com/yousafkhamza)).
 
 ### Setup in a minute
 - Pick your home currency, then add **as many bank accounts as you have**, each with its own currency and an optional **current balance** to start from.
-- Ready-made pots you can rename, switch off or add to:
-  - **Salary account:** Daily spend, Rent, Bills & subscriptions, Send home, Savings, Emergency fund, Vacation.
-  - **First account in another currency (e.g. India):** Family support, Savings, Emergency fund, Loan/EMI.
-  - **Further accounts:** Main, with Savings and Emergency fund ready to switch on.
-- A **"Kept in"** menu on every pot to tie it to the bank it really sits in, e.g. Emergency fund → ENBD.
+- **One set of ready-made pots per currency, not per bank**, so adding more banks never adds clutter. Rename, switch off or add your own:
+  - **Salary currency (e.g. UAE · AED):** Daily spend, Rent, Bills & subscriptions, Send home, Savings, Emergency fund, Vacation.
+  - **Each other currency (e.g. India · INR):** Family support, Savings, Emergency fund, Loan/EMI (off).
+- A **"Kept in"** menu on every pot to choose which bank it sits in, e.g. Emergency fund → ADCB, Savings → HDFC.
+- A bank with no pot chosen gets one plain **"Main"** pot, so its money always has a place.
 - **Salary & split is optional.** Tap *Skip for now* and set it up later; Home reminds you.
 - Install guide for iPhone, Android and desktop, then optional encrypted backups.
 - Or **restore** from Google Drive or a backup file on the welcome screen.
 
 ### Accounts and pots
 - **Accounts** are real bank accounts; **pots** are buckets inside them. An account's balance is the sum of its pots.
-- **Add a pot to any account** from Home (on the account card), the Pots tab or Settings. The right account is already chosen.
+- **Pots tab grouped by currency** (UAE · AED, India · INR) with the bank under each pot, plus each currency's bank balances with a **Check** button for a balance check.
+- **Add a pot** from the Pots tab, a bank's card on Home, or Settings, and pick the bank it's kept in.
+- Each pot has **Spend**, **Add money** and **Move** buttons and its own history.
 - **Move a pot to another account** later. Its balance and history move with it. A pot with history can only move to an account in the same currency.
-- One tap adds **Savings & Emergency fund** to any account that doesn't have them yet.
 - **Goals** on pots: target amount and optional date, with a progress ring and "on track / need X more per month".
 - Pot types: Daily spending, Bills, Savings, Other.
 

@@ -42,11 +42,6 @@ function AccountSection({ account, ledger }: { account: Account; ledger: Ledger 
   const confirm = useConfirm();
   const toast = useToast();
   const pots = ledger.pots.filter((p) => p.accountId === account.id);
-  const has = (name: string) => pots.some((p) => p.name.trim().toLowerCase() === name.toLowerCase());
-  const missing = [
-    { name: 'Savings', color: 'lime' as const },
-    { name: 'Emergency fund', color: 'rose' as const },
-  ].filter((m) => !has(m.name) && !(m.name === 'Emergency fund' && has('Emergency')));
   return (
     <section>
       <SectionTitle
@@ -86,18 +81,6 @@ function AccountSection({ account, ledger }: { account: Account; ledger: Ledger 
             <Icon name="chevron" size={18} className="text-ink-muted" />
           </Link>
         ))}
-        {missing.length > 0 && (
-          <button
-            type="button"
-            className="flex min-h-14 w-full items-center gap-3 px-4 text-left text-[15px] font-semibold text-brand-700 hover:bg-brand-50"
-            onClick={async () => {
-              for (const m of missing) await savePot({ accountId: account.id, name: m.name, kind: 'savings', color: m.color });
-              toast({ message: `Added ${missing.map((m) => m.name).join(' & ')} to ${account.name}`, tone: 'success' });
-            }}
-          >
-            <Icon name="target" size={18} /> Add {missing.map((m) => m.name).join(' & ')}
-          </button>
-        )}
         <Link to={`/pot/new?account=${account.id}`} className="flex min-h-14 items-center gap-3 px-4 text-[15px] font-semibold text-brand-700 hover:bg-brand-50">
           <Icon name="plus" size={18} /> New pot in {account.name}
         </Link>
