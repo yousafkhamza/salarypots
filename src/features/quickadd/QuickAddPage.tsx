@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PotPicker } from '../../components/PotPicker';
 import { Button } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/Field';
-import { AmountDisplay, Keypad } from '../../components/ui/Keypad';
+import { AmountInput } from '../../components/ui/AmountInput';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Segmented } from '../../components/ui/Segmented';
 import { useToast } from '../../components/ui/toast-context';
@@ -33,7 +33,7 @@ export default function QuickAddPage() {
   const amount = parseMoney(value, currency) ?? 0;
 
   const save = async () => {
-    if (!selected || amount <= 0) return;
+    if (saving || !selected || amount <= 0) return;
     setSaving(true);
     const tx = income ? await addIncome(selected, amount, date, note) : await addExpense({ potId: selected, amount, date, note });
     haptic([10, 30, 10]);
@@ -46,7 +46,13 @@ export default function QuickAddPage() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <form
+      className="flex flex-col"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
       <PageHeader title={income ? 'Add money' : 'Add expense'} close />
       <Segmented
         label="Type"
@@ -58,7 +64,7 @@ export default function QuickAddPage() {
         ]}
       />
       <div className="py-4">
-        <AmountDisplay value={value} currency={currency} label={income ? 'Amount received' : 'Amount spent'} />
+        <AmountInput value={value} currency={currency} onChange={setValue} label={income ? 'Amount received' : 'Amount spent'} autoFocus />
       </div>
       <p className="mb-2 text-sm font-medium text-ink-soft">{income ? 'Into' : 'Paid from'}</p>
       <PotPicker ledger={ledger} value={selected} onChange={setPotId} label={income ? 'Into pot' : 'From pot'} />
@@ -74,12 +80,12 @@ export default function QuickAddPage() {
           </button>
         )}
       </div>
-      <div className="mt-auto space-y-3 pt-4">
-        <Keypad value={value} currency={currency} onChange={setValue} />
-        <Button size="lg" full disabled={amount <= 0 || !selected} loading={saving} onClick={() => void save()}>
+      <div className="pt-5">
+        <Button type="submit" size="lg" full disabled={amount <= 0 || !selected} loading={saving}>
           {income ? 'Save money in' : 'Save expense'}
         </Button>
+        <p className="mt-2 hidden text-center text-[13px] text-ink-muted sm:block">Tip: type the amount and press Enter to save.</p>
       </div>
-    </div>
+    </form>
   );
 }

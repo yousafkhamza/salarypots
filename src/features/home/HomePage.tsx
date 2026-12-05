@@ -207,6 +207,16 @@ export function HomePage() {
         </div>
       </Card>
 
+      {settings.splitRules.length === 0 && (
+        <Card className="mt-3 flex items-center gap-3 p-3.5">
+          <Icon name="salary" className="shrink-0 text-brand-700" />
+          <p className="flex-1 text-[14px] text-ink">Set your salary and how it splits into pots — then one tap shares it out on payday.</p>
+          <Button size="sm" variant="soft" onClick={() => navigate('/settings/salary')}>
+            Set up
+          </Button>
+        </Card>
+      )}
+
       <PendingCards ledger={ledger} />
 
       <SectionTitle

@@ -129,3 +129,19 @@ export function formatRate(rate: number): string {
 export function sumMinor(values: number[]): number {
   return values.reduce((a, b) => a + b, 0);
 }
+
+/**
+ * Keeps typed text a valid amount for the currency: digits and one decimal point,
+ * at most the currency's decimal places. A comma is read as the decimal point.
+ */
+export function cleanAmount(raw: string, currency: string): string {
+  const digits = minorDigits(currency);
+  let text = raw.replace(/,/g, '.').replace(/[^\d.]/g, '');
+  const dot = text.indexOf('.');
+  if (dot !== -1) text = text.slice(0, dot + 1) + text.slice(dot + 1).replace(/\./g, '');
+  let [whole = '', frac] = text.split('.');
+  whole = whole.replace(/^0+(?=\d)/, '').slice(0, 9);
+  if (digits === 0 || frac === undefined) return whole;
+  frac = frac.slice(0, digits);
+  return `${whole || '0'}.${frac}`;
+}

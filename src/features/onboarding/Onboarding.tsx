@@ -83,6 +83,8 @@ export default function Onboarding() {
   const [salaryText, setSalaryText] = useState('');
   const [payday, setPayday] = useState(25);
   const [rules, setRules] = useState<SplitRule[]>([]);
+  /** The user chose "Skip for now" on the salary step: save no salary or split. */
+  const [salarySkipped, setSalarySkipped] = useState(false);
   const [hasKey, setHasKey] = useState(false);
   const [driveOn, setDriveOn] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -154,9 +156,9 @@ export default function Onboarding() {
         accounts: accounts.map((a) => ({ id: a.id, currency: a.currency, name: a.name.trim() || 'Account' })),
         pots: enabled.map((p) => ({ id: p.id, accountId: p.accountId, name: p.name.trim(), kind: p.kind, color: p.color })),
         payday,
-        salaryAmount: salary,
+        salaryAmount: salarySkipped ? 0 : salary,
         salaryAccountId: salaryAccount.id,
-        splitRules: activeRules(rules).filter((r) => enabled.some((p) => p.id === r.potId)),
+        splitRules: salarySkipped ? [] : activeRules(rules).filter((r) => enabled.some((p) => p.id === r.potId)),
       });
       await setMeta('persistRequested', true);
       await requestPersistentStorage();
@@ -411,9 +413,31 @@ export default function Onboarding() {
         title="Salary & split"
         lead={`When your salary lands in ${salaryAccount.name}, it’s shared out to these pots.`}
         footer={
-          <Button size="lg" full disabled={!validation.ok} onClick={() => go('install')}>
-            Continue
-          </Button>
+          <>
+            <Button
+              size="lg"
+              full
+              disabled={!validation.ok}
+              onClick={() => {
+                setSalarySkipped(false);
+                go('install');
+              }}
+            >
+              Continue
+            </Button>
+            <Button
+              size="lg"
+              full
+              variant="ghost"
+              onClick={() => {
+                setSalarySkipped(true);
+                go('install');
+              }}
+            >
+              Skip for now
+            </Button>
+            <p className="text-center text-[13px] text-ink-muted">You can set your salary and split later in Settings. Payday stays {ordinal(payday)} for “safe to spend”.</p>
+          </>
         }
       >
         <div className="space-y-4">

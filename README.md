@@ -1,6 +1,6 @@
 # SalaryPots — split your salary into pots
 
-**SalaryPots** is a free, privacy-first personal finance app (PWA) for people who split one salary into "pots" across one or two real bank accounts — for example, a Gulf worker paid in AED who sends money to an Indian INR account and saves for a vacation.
+**SalaryPots** is a free, privacy-first personal finance app (PWA) that splits one salary into "pots" across **all your real bank accounts**, in any mix of currencies. For example: paid in AED into Emirates NBD, a second UAE account at ADCB, and five Indian INR accounts for family, savings, EMIs and rent income.
 
 By **Yousaf Hamza** ([@yousafkhamza](https://github.com/yousafkhamza)).
 
@@ -12,18 +12,68 @@ By **Yousaf Hamza** ([@yousafkhamza](https://github.com/yousafkhamza)).
 |---|---|---|---|
 | _screenshot_ | _screenshot_ | _screenshot_ | _screenshot_ |
 
-## What it does
+## Features
 
-- **Accounts and pots.** Accounts are your real bank accounts (e.g. "Emirates NBD · AED", "SBI · INR"). Pots are buckets inside an account (Daily spend, Rent, Send home, Vacation…). An account's balance is the sum of its pots.
-- **Safe to spend today:** Daily pot balance ÷ days left until payday.
-- **Salary day:** one tap splits your salary into pots by % or fixed amounts, with a preview you can edit. Rounding leftovers go to the Daily pot, so totals are always exact.
-- **Quick add:** keypad first, Daily pot by default, Undo toast.
-- **Transfers** between pots and accounts, including cross-currency (AED → INR), recording the amount actually received and the effective rate, with rate history.
-- **Balance check:** enter your real bank balance. You either see ✅ matched, or ⚠️ the difference with options to assign it to a pot, log it as a missed expense, or ignore it.
-- **Recurring items** (rent, send-home, subscriptions, salary): auto-add or ask first. The 31st becomes the last day in shorter months.
-- **Goals** on pots with a progress ring and "on track / need X more per month".
-- **Pay-cycle rollover** for Daily pots: carry the leftover over, or sweep it to a savings pot.
-- **Activity** with filters (account, pot, type, month), search, edit and delete.
+### Setup in a minute
+- Pick your home currency, then add **as many bank accounts as you have**, each with its own currency and an optional **current balance** to start from.
+- Ready-made pots you can rename, switch off or add to:
+  - **Salary account:** Daily spend, Rent, Bills & subscriptions, Send home, Savings, Emergency fund, Vacation.
+  - **First account in another currency (e.g. India):** Family support, Savings, Emergency fund, Loan/EMI.
+  - **Further accounts:** Main, with Savings and Emergency fund ready to switch on.
+- A **"Kept in"** menu on every pot to tie it to the bank it really sits in, e.g. Emergency fund → ENBD.
+- **Salary & split is optional.** Tap *Skip for now* and set it up later; Home reminds you.
+- Install guide for iPhone, Android and desktop, then optional encrypted backups.
+- Or **restore** from Google Drive or a backup file on the welcome screen.
+
+### Accounts and pots
+- **Accounts** are real bank accounts; **pots** are buckets inside them. An account's balance is the sum of its pots.
+- **Add a pot to any account** from Home (on the account card), the Pots tab or Settings. The right account is already chosen.
+- **Move a pot to another account** later. Its balance and history move with it. A pot with history can only move to an account in the same currency.
+- One tap adds **Savings & Emergency fund** to any account that doesn't have them yet.
+- **Goals** on pots: target amount and optional date, with a progress ring and "on track / need X more per month".
+- Pot types: Daily spending, Bills, Savings, Other.
+
+### Home
+- **Safe to spend today:** your Daily pot balance ÷ days left until payday.
+- **Every account at a glance:** its total, each pot, and quick **Balance check** and **Move money** buttons.
+- **Due by payday:** each account shows the recurring items still to come before your next salary and the **bank balance after them**.
+- **Combined total** across all accounts in your home currency, using your latest rate.
+- Cards for recurring items waiting for you to confirm, salary-day backup reminders, and a backup status chip.
+- Shortcuts to **Add account** and **Recurring**.
+
+### Salary day
+- Each pot gets a **percentage (%)** or a **fixed amount**. Fixed amounts come off first; percentages share the rest.
+- Percentages don't have to reach 100%: **anything unassigned goes to Daily spend**, and the editor tells you so. Rounding leftovers go there too, so totals are always exact.
+- The split can include pots in **any account in your salary's currency** (e.g. two UAE banks). The salary screen then lists the **bank transfers to make**, e.g. "ENBD → ADCB: AED 2,000".
+- Preview before confirming; edit any amount or the date. **Undo** from the toast.
+- **Pay-cycle rollover** for Daily pots, at salary time: carry the leftover over, or sweep it to a savings pot.
+
+### Everyday money
+- **Quick add:** the amount field opens your phone’s number keyboard (or just type on a laptop and press Enter). Switch between **Expense** and **Money in** (bonus, refund, interest). Pick the bank, then the pot. Optional note and date. Undo toast.
+- **Move money** between pots and accounts, including **cross-currency** (AED → INR). It records the amount actually received and the effective rate, and offers your latest rate as a suggestion.
+- **Exchange rates:** a history from your own transfers (best and average), plus rates you **type in yourself**. A newer real transfer replaces a typed rate.
+- **Balance check** for each account: enter what your bank app shows. You either see ✅ matched, or ⚠️ the difference, which you can assign to a pot, log as a missed expense, or ignore.
+
+### Recurring (monthly)
+- Types: **Expense** (rent, EMI, Netflix), **Money in** (rent received, side income), **Transfer** (fund SBI every month) and **Salary**.
+- Every item is **tied to a bank and pot** ("Federal Bank · Main"), so balances stay right.
+- **Add automatically** (the default) or **Ask me first** with a card on Home to confirm, change the amount or skip.
+- Repeats every month on the chosen day; the 31st becomes the last day in shorter months. Catches up for up to 12 missed months when you reopen the app.
+- The list shows each item's bank, next date and amount. Pause, edit or delete any time.
+
+### Activity
+- Every entry, newest first, with the pot and bank on each row.
+- Search notes, pots and amounts. Filter by account, pot, type and month.
+- Tap to edit or delete.
+
+### Settings
+- Accounts & pots, Salary & split (salary account, amount, payday, home currency), Recurring, Exchange rates, Backup & restore, Install the app, and storage status.
+- **Erase all data** from Backup & restore (with confirmation).
+
+### App
+- Installable PWA that **works fully offline**. Mobile-first, with large tap targets and haptics where supported.
+- Accessible: proper labels, focus states and live regions.
+- SEO-ready: canonical URL, Open Graph/Twitter cards, JSON-LD, `robots.txt`, `sitemap.xml`.
 
 ## Data protection
 
@@ -43,7 +93,7 @@ Money is always stored as integer minor units (fils / paise). Data model and scr
 ```
 src/
   app/            shell, routing, startup tasks
-  components/ui/  buttons, fields, keypad, toast, dialogs…
+  components/ui/  buttons, fields, amount input, toast, dialogs…
   db/             Dexie schema, types, actions, live hooks
   features/       onboarding, home, pots, activity, quickadd, salary,
                   transfers, reconcile, recurring, backup, install, settings
